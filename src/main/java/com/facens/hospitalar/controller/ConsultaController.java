@@ -1,6 +1,7 @@
 package com.facens.hospitalar.controller;
 
-import com.facens.hospitalar.model.Consulta;
+import com.facens.hospitalar.dto.ConsultaRequestDTO;
+import com.facens.hospitalar.dto.ConsultaResponseDTO;
 import com.facens.hospitalar.service.ConsultaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,25 +17,25 @@ public class ConsultaController {
     private ConsultaService consultaService;
 
     @GetMapping
-    public List<Consulta> listarTodos() {
+    public List<ConsultaResponseDTO> listarTodos() {
         return consultaService.listarTodos();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Consulta> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<ConsultaResponseDTO> buscarPorId(@PathVariable Long id) {
         return consultaService.buscarPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Consulta criar(@RequestBody Consulta consulta) {
-        return consultaService.salvar(consulta);
+    public ConsultaResponseDTO criar(@RequestBody ConsultaRequestDTO dto) {
+        return consultaService.salvar(dto);
     }
 
     @PutMapping("/{id}")
-    public Consulta atualizar(@PathVariable Long id, @RequestBody Consulta consulta) {
-        return consultaService.atualizar(id, consulta);
+    public ConsultaResponseDTO atualizar(@PathVariable Long id, @RequestBody ConsultaRequestDTO dto) {
+        return consultaService.atualizar(id, dto);
     }
 
     @DeleteMapping("/{id}")

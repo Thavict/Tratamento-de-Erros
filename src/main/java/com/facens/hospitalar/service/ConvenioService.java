@@ -1,5 +1,7 @@
 package com.facens.hospitalar.service;
 
+import com.facens.hospitalar.dto.ConvenioRequestDTO;
+import com.facens.hospitalar.dto.ConvenioResponseDTO;
 import com.facens.hospitalar.model.Convenio;
 import com.facens.hospitalar.repository.ConvenioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ConvenioService {
@@ -14,21 +17,41 @@ public class ConvenioService {
     @Autowired
     private ConvenioRepository convenioRepository;
 
-    public List<Convenio> listarTodos() {
-        return convenioRepository.findAll();
+    private ConvenioResponseDTO toDTO(Convenio convenio) {
+        ConvenioResponseDTO dto = new ConvenioResponseDTO();
+        dto.setId(convenio.getId());
+        dto.setNome(convenio.getNome());
+        dto.setCnpj(convenio.getCnpj());
+        return dto;
     }
 
-    public Optional<Convenio> buscarPorId(Long id) {
-        return convenioRepository.findById(id);
+    private Convenio toEntity(ConvenioRequestDTO dto) {
+        Convenio convenio = new Convenio();
+        convenio.setNome(dto.getNome());
+        convenio.setCnpj(dto.getCnpj());
+        return convenio;
     }
 
-    public Convenio salvar(Convenio convenio) {
-        return convenioRepository.save(convenio);
+    public List<ConvenioResponseDTO> listarTodos() {
+        return convenioRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
     }
 
-    public Convenio atualizar(Long id, Convenio convenio) {
+    public Optional<ConvenioResponseDTO> buscarPorId(Long id) {
+        return convenioRepository.findById(id).map(this::toDTO);
+    }
+
+    public ConvenioResponseDTO salvar(ConvenioRequestDTO dto) {
+        Convenio convenio = toEntity(dto);
+        return toDTO(convenioRepository.save(convenio));
+    }
+
+    public ConvenioResponseDTO atualizar(Long id, ConvenioRequestDTO dto) {
+        Convenio convenio = toEntity(dto);
         convenio.setId(id);
-        return convenioRepository.save(convenio);
+        return toDTO(convenioRepository.save(convenio));
     }
 
     public void excluir(Long id) {

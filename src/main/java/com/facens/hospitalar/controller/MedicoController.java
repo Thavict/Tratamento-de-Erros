@@ -1,6 +1,7 @@
 package com.facens.hospitalar.controller;
 
-import com.facens.hospitalar.model.Medico;
+import com.facens.hospitalar.dto.MedicoRequestDTO;
+import com.facens.hospitalar.dto.MedicoResponseDTO;
 import com.facens.hospitalar.service.MedicoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,25 +17,25 @@ public class MedicoController {
     private MedicoService medicoService;
 
     @GetMapping
-    public List<Medico> listarTodos() {
+    public List<MedicoResponseDTO> listarTodos() {
         return medicoService.listarTodos();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Medico> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<MedicoResponseDTO> buscarPorId(@PathVariable Long id) {
         return medicoService.buscarPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Medico criar(@RequestBody Medico medico) {
-        return medicoService.salvar(medico);
+    public MedicoResponseDTO criar(@RequestBody MedicoRequestDTO dto) {
+        return medicoService.salvar(dto);
     }
 
     @PutMapping("/{id}")
-    public Medico atualizar(@PathVariable Long id, @RequestBody Medico medico) {
-        return medicoService.atualizar(id, medico);
+    public MedicoResponseDTO atualizar(@PathVariable Long id, @RequestBody MedicoRequestDTO dto) {
+        return medicoService.atualizar(id, dto);
     }
 
     @DeleteMapping("/{id}")

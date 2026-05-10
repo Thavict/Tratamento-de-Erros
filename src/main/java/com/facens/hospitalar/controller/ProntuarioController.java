@@ -1,6 +1,7 @@
 package com.facens.hospitalar.controller;
 
-import com.facens.hospitalar.model.Prontuario;
+import com.facens.hospitalar.dto.ProntuarioRequestDTO;
+import com.facens.hospitalar.dto.ProntuarioResponseDTO;
 import com.facens.hospitalar.service.ProntuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,25 +17,25 @@ public class ProntuarioController {
     private ProntuarioService prontuarioService;
 
     @GetMapping
-    public List<Prontuario> listarTodos() {
+    public List<ProntuarioResponseDTO> listarTodos() {
         return prontuarioService.listarTodos();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Prontuario> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<ProntuarioResponseDTO> buscarPorId(@PathVariable Long id) {
         return prontuarioService.buscarPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public Prontuario criar(@RequestBody Prontuario prontuario) {
-        return prontuarioService.salvar(prontuario);
+    public ProntuarioResponseDTO criar(@RequestBody ProntuarioRequestDTO dto) {
+        return prontuarioService.salvar(dto);
     }
 
     @PutMapping("/{id}")
-    public Prontuario atualizar(@PathVariable Long id, @RequestBody Prontuario prontuario) {
-        return prontuarioService.atualizar(id, prontuario);
+    public ProntuarioResponseDTO atualizar(@PathVariable Long id, @RequestBody ProntuarioRequestDTO dto) {
+        return prontuarioService.atualizar(id, dto);
     }
 
     @DeleteMapping("/{id}")

@@ -1,5 +1,7 @@
 package com.facens.hospitalar.service;
 
+import com.facens.hospitalar.dto.ProntuarioRequestDTO;
+import com.facens.hospitalar.dto.ProntuarioResponseDTO;
 import com.facens.hospitalar.model.Prontuario;
 import com.facens.hospitalar.repository.ProntuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ProntuarioService {
@@ -14,21 +17,43 @@ public class ProntuarioService {
     @Autowired
     private ProntuarioRepository prontuarioRepository;
 
-    public List<Prontuario> listarTodos() {
-        return prontuarioRepository.findAll();
+    private ProntuarioResponseDTO toDTO(Prontuario prontuario) {
+        ProntuarioResponseDTO dto = new ProntuarioResponseDTO();
+        dto.setId(prontuario.getId());
+        dto.setTipoSanguineo(prontuario.getTipoSanguineo());
+        dto.setAlergia(prontuario.getAlergia());
+        dto.setObservacoes(prontuario.getObservacoes());
+        return dto;
     }
 
-    public Optional<Prontuario> buscarPorId(Long id) {
-        return prontuarioRepository.findById(id);
+    private Prontuario toEntity(ProntuarioRequestDTO dto) {
+        Prontuario prontuario = new Prontuario();
+        prontuario.setTipoSanguineo(dto.getTipoSanguineo());
+        prontuario.setAlergia(dto.getAlergia());
+        prontuario.setObservacoes(dto.getObservacoes());
+        return prontuario;
     }
 
-    public Prontuario salvar(Prontuario prontuario) {
-        return prontuarioRepository.save(prontuario);
+    public List<ProntuarioResponseDTO> listarTodos() {
+        return prontuarioRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
     }
 
-    public Prontuario atualizar(Long id, Prontuario prontuario) {
+    public Optional<ProntuarioResponseDTO> buscarPorId(Long id) {
+        return prontuarioRepository.findById(id).map(this::toDTO);
+    }
+
+    public ProntuarioResponseDTO salvar(ProntuarioRequestDTO dto) {
+        Prontuario prontuario = toEntity(dto);
+        return toDTO(prontuarioRepository.save(prontuario));
+    }
+
+    public ProntuarioResponseDTO atualizar(Long id, ProntuarioRequestDTO dto) {
+        Prontuario prontuario = toEntity(dto);
         prontuario.setId(id);
-        return prontuarioRepository.save(prontuario);
+        return toDTO(prontuarioRepository.save(prontuario));
     }
 
     public void excluir(Long id) {

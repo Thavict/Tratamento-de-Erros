@@ -1,5 +1,7 @@
 package com.facens.hospitalar.service;
 
+import com.facens.hospitalar.dto.MedicoRequestDTO;
+import com.facens.hospitalar.dto.MedicoResponseDTO;
 import com.facens.hospitalar.model.Medico;
 import com.facens.hospitalar.repository.MedicoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class MedicoService {
@@ -14,21 +17,43 @@ public class MedicoService {
     @Autowired
     private MedicoRepository medicoRepository;
 
-    public List<Medico> listarTodos() {
-        return medicoRepository.findAll();
+    private MedicoResponseDTO toDTO(Medico medico) {
+        MedicoResponseDTO dto = new MedicoResponseDTO();
+        dto.setId(medico.getId());
+        dto.setNome(medico.getNome());
+        dto.setEspecialidade(medico.getEspecialidade());
+        dto.setCrm(medico.getCrm());
+        return dto;
     }
 
-    public Optional<Medico> buscarPorId(Long id) {
-        return medicoRepository.findById(id);
+    private Medico toEntity(MedicoRequestDTO dto) {
+        Medico medico = new Medico();
+        medico.setNome(dto.getNome());
+        medico.setEspecialidade(dto.getEspecialidade());
+        medico.setCrm(dto.getCrm());
+        return medico;
     }
 
-    public Medico salvar(Medico medico) {
-        return medicoRepository.save(medico);
+    public List<MedicoResponseDTO> listarTodos() {
+        return medicoRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
     }
 
-    public Medico atualizar(Long id, Medico medico) {
+    public Optional<MedicoResponseDTO> buscarPorId(Long id) {
+        return medicoRepository.findById(id).map(this::toDTO);
+    }
+
+    public MedicoResponseDTO salvar(MedicoRequestDTO dto) {
+        Medico medico = toEntity(dto);
+        return toDTO(medicoRepository.save(medico));
+    }
+
+    public MedicoResponseDTO atualizar(Long id, MedicoRequestDTO dto) {
+        Medico medico = toEntity(dto);
         medico.setId(id);
-        return medicoRepository.save(medico);
+        return toDTO(medicoRepository.save(medico));
     }
 
     public void excluir(Long id) {
