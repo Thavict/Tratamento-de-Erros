@@ -2,13 +2,13 @@ package com.facens.hospitalar.service;
 
 import com.facens.hospitalar.dto.ConsultaRequestDTO;
 import com.facens.hospitalar.dto.ConsultaResponseDTO;
+import com.facens.hospitalar.exception.RecursoNaoEncontradoException;
 import com.facens.hospitalar.model.*;
 import com.facens.hospitalar.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -75,8 +75,10 @@ public class ConsultaService {
                 .collect(Collectors.toList());
     }
 
-    public Optional<ConsultaResponseDTO> buscarPorId(Long id) {
-        return consultaRepository.findById(id).map(this::toDTO);
+    public ConsultaResponseDTO buscarPorId(Long id) {
+        Consulta consulta = consultaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Consulta não encontrada com id: " + id));
+        return toDTO(consulta);
     }
 
     public ConsultaResponseDTO salvar(ConsultaRequestDTO dto) {
@@ -85,12 +87,16 @@ public class ConsultaService {
     }
 
     public ConsultaResponseDTO atualizar(Long id, ConsultaRequestDTO dto) {
+        consultaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Consulta não encontrada com id: " + id));
         Consulta consulta = toEntity(dto);
         consulta.setId(id);
         return toDTO(consultaRepository.save(consulta));
     }
 
     public void excluir(Long id) {
+        consultaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Consulta não encontrada com id: " + id));
         consultaRepository.deleteById(id);
     }
 }

@@ -2,13 +2,13 @@ package com.facens.hospitalar.service;
 
 import com.facens.hospitalar.dto.ProntuarioRequestDTO;
 import com.facens.hospitalar.dto.ProntuarioResponseDTO;
+import com.facens.hospitalar.exception.RecursoNaoEncontradoException;
 import com.facens.hospitalar.model.Prontuario;
 import com.facens.hospitalar.repository.ProntuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,8 +41,10 @@ public class ProntuarioService {
                 .collect(Collectors.toList());
     }
 
-    public Optional<ProntuarioResponseDTO> buscarPorId(Long id) {
-        return prontuarioRepository.findById(id).map(this::toDTO);
+    public ProntuarioResponseDTO buscarPorId(Long id) {
+        Prontuario prontuario = prontuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Prontuario não encontrado com id: " + id));
+        return toDTO(prontuario);
     }
 
     public ProntuarioResponseDTO salvar(ProntuarioRequestDTO dto) {
@@ -51,12 +53,16 @@ public class ProntuarioService {
     }
 
     public ProntuarioResponseDTO atualizar(Long id, ProntuarioRequestDTO dto) {
+        prontuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Prontuario não encontrado com id: " + id));
         Prontuario prontuario = toEntity(dto);
         prontuario.setId(id);
         return toDTO(prontuarioRepository.save(prontuario));
     }
 
     public void excluir(Long id) {
+        prontuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Prontuario não encontrado com id: " + id));
         prontuarioRepository.deleteById(id);
     }
 }

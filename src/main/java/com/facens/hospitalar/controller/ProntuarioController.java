@@ -23,9 +23,7 @@ public class ProntuarioController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProntuarioResponseDTO> buscarPorId(@PathVariable Long id) {
-        return prontuarioService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(prontuarioService.buscarPorId(id));
     }
 
     @PostMapping

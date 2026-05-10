@@ -23,9 +23,7 @@ public class MedicoController {
 
     @GetMapping("/{id}")
     public ResponseEntity<MedicoResponseDTO> buscarPorId(@PathVariable Long id) {
-        return medicoService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(medicoService.buscarPorId(id));
     }
 
     @PostMapping

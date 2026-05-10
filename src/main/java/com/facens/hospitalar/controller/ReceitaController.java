@@ -23,9 +23,7 @@ public class ReceitaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ReceitaResponseDTO> buscarPorId(@PathVariable Long id) {
-        return receitaService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(receitaService.buscarPorId(id));
     }
 
     @PostMapping

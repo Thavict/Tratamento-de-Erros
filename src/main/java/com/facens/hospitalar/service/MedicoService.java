@@ -2,13 +2,13 @@ package com.facens.hospitalar.service;
 
 import com.facens.hospitalar.dto.MedicoRequestDTO;
 import com.facens.hospitalar.dto.MedicoResponseDTO;
+import com.facens.hospitalar.exception.RecursoNaoEncontradoException;
 import com.facens.hospitalar.model.Medico;
 import com.facens.hospitalar.repository.MedicoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,8 +41,10 @@ public class MedicoService {
                 .collect(Collectors.toList());
     }
 
-    public Optional<MedicoResponseDTO> buscarPorId(Long id) {
-        return medicoRepository.findById(id).map(this::toDTO);
+    public MedicoResponseDTO buscarPorId(Long id) {
+        Medico medico = medicoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Medico não encontrado com id: " + id));
+        return toDTO(medico);
     }
 
     public MedicoResponseDTO salvar(MedicoRequestDTO dto) {
@@ -51,12 +53,16 @@ public class MedicoService {
     }
 
     public MedicoResponseDTO atualizar(Long id, MedicoRequestDTO dto) {
+        medicoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Medico não encontrado com id: " + id));
         Medico medico = toEntity(dto);
         medico.setId(id);
         return toDTO(medicoRepository.save(medico));
     }
 
     public void excluir(Long id) {
+        medicoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Medico não encontrado com id: " + id));
         medicoRepository.deleteById(id);
     }
 }

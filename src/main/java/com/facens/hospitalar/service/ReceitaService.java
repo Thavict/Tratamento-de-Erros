@@ -2,13 +2,13 @@ package com.facens.hospitalar.service;
 
 import com.facens.hospitalar.dto.ReceitaRequestDTO;
 import com.facens.hospitalar.dto.ReceitaResponseDTO;
+import com.facens.hospitalar.exception.RecursoNaoEncontradoException;
 import com.facens.hospitalar.model.Receita;
 import com.facens.hospitalar.repository.ReceitaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,8 +41,10 @@ public class ReceitaService {
                 .collect(Collectors.toList());
     }
 
-    public Optional<ReceitaResponseDTO> buscarPorId(Long id) {
-        return receitaRepository.findById(id).map(this::toDTO);
+    public ReceitaResponseDTO buscarPorId(Long id) {
+        Receita receita = receitaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Receita não encontrada com id: " + id));
+        return toDTO(receita);
     }
 
     public ReceitaResponseDTO salvar(ReceitaRequestDTO dto) {
@@ -51,12 +53,16 @@ public class ReceitaService {
     }
 
     public ReceitaResponseDTO atualizar(Long id, ReceitaRequestDTO dto) {
+        receitaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Receita não encontrada com id: " + id));
         Receita receita = toEntity(dto);
         receita.setId(id);
         return toDTO(receitaRepository.save(receita));
     }
 
     public void excluir(Long id) {
+        receitaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Receita não encontrada com id: " + id));
         receitaRepository.deleteById(id);
     }
 }

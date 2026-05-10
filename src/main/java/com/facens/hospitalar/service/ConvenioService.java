@@ -2,13 +2,13 @@ package com.facens.hospitalar.service;
 
 import com.facens.hospitalar.dto.ConvenioRequestDTO;
 import com.facens.hospitalar.dto.ConvenioResponseDTO;
+import com.facens.hospitalar.exception.RecursoNaoEncontradoException;
 import com.facens.hospitalar.model.Convenio;
 import com.facens.hospitalar.repository.ConvenioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -39,8 +39,10 @@ public class ConvenioService {
                 .collect(Collectors.toList());
     }
 
-    public Optional<ConvenioResponseDTO> buscarPorId(Long id) {
-        return convenioRepository.findById(id).map(this::toDTO);
+    public ConvenioResponseDTO buscarPorId(Long id) {
+        Convenio convenio = convenioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Convenio não encontrado com id: " + id));
+        return toDTO(convenio);
     }
 
     public ConvenioResponseDTO salvar(ConvenioRequestDTO dto) {
@@ -49,12 +51,16 @@ public class ConvenioService {
     }
 
     public ConvenioResponseDTO atualizar(Long id, ConvenioRequestDTO dto) {
+        convenioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Convenio não encontrado com id: " + id));
         Convenio convenio = toEntity(dto);
         convenio.setId(id);
         return toDTO(convenioRepository.save(convenio));
     }
 
     public void excluir(Long id) {
+        convenioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Convenio não encontrado com id: " + id));
         convenioRepository.deleteById(id);
     }
 }

@@ -23,9 +23,7 @@ public class ConvenioController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ConvenioResponseDTO> buscarPorId(@PathVariable Long id) {
-        return convenioService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(convenioService.buscarPorId(id));
     }
 
     @PostMapping
